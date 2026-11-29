@@ -40,6 +40,21 @@ test('highlights classic diffs of Spice files only', async () => {
   assert.equal(await countMutations(window, () => window.SpiceGH.highlight.run()), 0, 'second run is a no-op');
 });
 
+test('highlights React diffs with hashed class names via data attributes', () => {
+  const id = 'diff-' + 'a'.repeat(64);
+  const html = `
+  <div id="${id}">
+   <h3><code>src/a.spice</code></h3>
+   <table aria-label="Diff for: src/a.spice"><tbody><tr class="diffLineRow__K43czL">
+    <td data-diff-side="left" class="focusableGridCell__2EfBCc emptyDiffLine__ismMVY"></td>
+    <td data-diff-side="right" class="diffTextCell__iDACzF"><code class="diffText__zi7ozU"><span data-diff-text-marker="true">+</span><div id="line" class="diffTextInner__YYVuoH" data-diff-text-inner="true">import "std/io";</div></code></td>
+   </tr></tbody></table>
+  </div>`;
+  const window = createPage(html, 'https://github.com/o/r/pull/1/changes');
+  window.SpiceGH.highlight.run();
+  assert.ok(window.document.querySelector('#line .sgh-keyword'));
+});
+
 test('highlights split React diffs with the path in the table label', () => {
   const html = `
   <div id="diff-content-parent">
