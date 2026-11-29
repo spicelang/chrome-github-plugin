@@ -25,7 +25,7 @@
     'pre > code.language-spice',
     '.highlight-source-spice > pre',
   ].join(',');
-  const DIFF_LINE_SELECTOR = '.blob-code-inner, .diff-text-inner';
+  const DIFF_LINE_SELECTOR = '.blob-code-inner, .diff-text-inner, [data-diff-text-inner]';
   const FILE_CONTAINER_SELECTOR =
     '[data-tagsearch-path], [data-file-path], .file, [id^="diff-"], [role="region"][aria-labelledby], .blob-wrapper';
   // Anchors of single files are hashes of the path, e.g. diff-0534891f..., other ids like diff-content-parent are not
@@ -269,6 +269,10 @@
   /** Determines to which side of a diff (old/new/both) a line belongs. */
   function diffSides(el) {
     const cell = el.closest('td');
+    // React diff views label the cells with the side they belong to
+    const side = cell && cell.getAttribute('data-diff-side');
+    if (side === 'left') return ['old'];
+    if (side === 'right') return ['new'];
     const row = cell && cell.parentElement;
     if (row) {
       const codeCells = Array.from(row.children).filter(
